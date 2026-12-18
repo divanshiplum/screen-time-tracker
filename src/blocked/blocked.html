@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Time's up · Screen Time Tracker</title>
+  <link rel="stylesheet" href="../styles/theme.css" />
+  <link rel="stylesheet" href="blocked.css" />
+</head>
+<body>
+  <main class="card panel">
+    <div class="ring" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>
+    </div>
+    <h1>Time's up for <span id="domain">this site</span></h1>
+    <p class="muted" id="detail">You've reached your daily limit.</p>
+    <div class="meter"><i></i></div>
+    <p class="muted reset" id="reset"></p>
+    <div class="actions">
+      <button class="btn btn-primary" id="close-tab">Close this tab</button>
+      <button class="btn" id="snooze">5 more minutes</button>
+    </div>
+    <button class="link" id="open-options">Change my limits</button>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

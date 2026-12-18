@@ -1,0 +1,16 @@
+# Theme for the Streamlit app, matching the extension's dark indigo look.
+[theme]
+base = "dark"
+primaryColor = "#8b90ff"
+backgroundColor = "#0f1117"
+secondaryBackgroundColor = "#171a23"
+textColor = "#e8eaf0"
+borderColor = "#2a2f3d"
+font = "sans serif"
+baseRadius = "medium"
+
+[server]
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false
