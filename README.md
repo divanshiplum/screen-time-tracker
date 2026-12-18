@@ -1,38 +1,38 @@
 <div align="center">
- 
+ 
 <img src="assets/icons/icon128.png" width="104" alt="Screen Time Tracker logo" />
- 
+ 
 # Screen Time Tracker
- 
+ 
 **Know where your browsing time goes.**<br />
 A private Chrome extension that tracks time per website, with charts, daily limits and categories. It comes with a Streamlit web app for downloads and deeper insights.
- 
+ 
 <br />
- 
+ 
 [![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](#-install-the-extension)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-6d72f5?style=for-the-badge)](manifest.json)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Web_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](#-streamlit-web-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00a888?style=for-the-badge)](LICENSE)
- 
+ 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/extension_dependencies-0-8b90ff?style=flat-square)
 ![Privacy](https://img.shields.io/badge/data-stays_on_your_device-00a888?style=flat-square)
- 
+ 
 <br />
- 
+ 
 <img src="docs/screenshots/popup-today-dark.png" width="300" alt="Today view in dark mode" />
 &nbsp;&nbsp;
 <img src="docs/screenshots/popup-week-light.png" width="300" alt="Weekly view in light mode" />
- 
+ 
 <sub>Screenshots use sample data.</sub>
- 
+ 
 </div>
- 
+ 
 ---
- 
+ 
 ## ✨ Features
- 
+ 
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -75,96 +75,89 @@ A private Chrome extension that tracks time per website, with charts, daily limi
     </td>
   </tr>
 </table>
- 
+ 
 ---
- 
+ 
 ## 📸 Screenshots
- 
+ 
 <div align="center">
- 
+ 
 | 30-day history | Daily limits |
 | :---: | :---: |
 | <img src="docs/screenshots/options-history.png" width="420" alt="History chart" /> | <img src="docs/screenshots/options-limits.png" width="420" alt="Daily limits" /> |
 | **Block page** | **Streamlit dashboard** |
 | <img src="docs/screenshots/blocked.png" width="420" alt="Block page" /> | <img src="docs/screenshots/streamlit-dashboard.png" width="420" alt="Streamlit dashboard" /> |
- 
+ 
 </div>
- 
+ 
 ---
- 
+ 
 ## 🚀 Install the extension
- 
+ 
 ### Option 1: Download from the web app (no GitHub needed)
- 
+ 
 1. Open the **Screen Time Tracker web app** and go to the **Extension** tab.
 2. Click **Download extension (.zip)** and unzip the file.
 3. Open `chrome://extensions` in Chrome.
 4. Turn on **Developer mode** in the top right corner.
 5. Click **Load unpacked** and choose the unzipped `screen-time-tracker` folder.
 6. Pin it from the 🧩 puzzle-piece menu. Your time starts counting right away.
- 
+ 
 ### Option 2: Clone from GitHub
- 
+ 
 ```bash
 git clone https://github.com/divanshiplum/screen-time-tracker.git
 ```
- 
+ 
 Then follow steps 3 to 6 above, choosing the cloned folder.
- 
+ 
 > **Works in** Chrome 116+, Microsoft Edge, Brave, Arc and other Chromium browsers.
- 
+ 
 ---
- 
+ 
 ## 🌐 Streamlit web app
- 
+ 
 The repo includes a Streamlit app ([`app.py`](app.py), with helpers in [`streamlit_app/`](streamlit_app)) with two tabs:
- 
+ 
 | Tab | What it does |
 | --- | --- |
 | 🧩 **Extension** | Features, screenshots, install steps and a one-click download of the extension, built from this repo's files so it's always current. |
 | 📊 **Dashboard** | Upload the CSV you export from the extension to see time per day, category split, weekday averages, top sites and plain-language insights. Without an upload it shows sample data. Files are processed in memory and never saved. |
- 
+ 
 ### Run it locally
- 
+ 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
- 
+ 
 ### Deploy to Streamlit Community Cloud
- 
+ 
 1. Push this repo to GitHub.
 2. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
 3. Click **Create app**, then **Deploy a public app from GitHub**.
 4. Pick this repo and the `main` branch, and set **Main file path** to `app.py`.
 5. Optional: choose a custom subdomain, such as `screen-time-tracker.streamlit.app`.
 6. Click **Deploy**. Streamlit installs `requirements.txt` and uses the theme in `.streamlit/config.toml`.
- 
+ 
 Every push to `main` redeploys the app automatically. If you rename the repo, update `REPO_URL` at the top of `app.py`.
- 
+ 
 ---
- 
+ 
 ## ⚙️ How it works
- 
-```mermaid
-flowchart LR
-    A[Tab switch, URL change,<br/>focus or idle change] --> B[Service worker]
-    T[Alarm every minute] --> B
-    B -->|adds seconds per domain| C[(chrome.storage.local)]
-    C --> D[Popup dashboard]
-    C --> E[Settings and history]
-    B -->|limit reached| F[Notification and block page]
-    C -->|CSV export| G[Streamlit dashboard]
-```
- 
+ 
+<p align="center">
+  <img src="docs/how-it-works.svg" width="100%" alt="Diagram: tab, focus and idle events and a one-minute alarm feed the service worker, which saves time to chrome.storage on your device. Storage feeds the popup, the settings page and, through CSV export, the Streamlit dashboard. When a limit is reached, the worker shows a notification and the block page." />
+</p>
+ 
 - The background **service worker** keeps one open segment: the site in the focused window's active tab, and when you started.
 - Any tab switch, URL change, focus change or idle change closes the segment and adds its seconds to that day's total. A one-minute alarm saves progress, so nothing is lost when Chrome suspends the worker.
 - Time that crosses midnight is split between the two days.
 - Each day is stored under its own key, like `day:2026-12-18` → `{ "github.com": 5400 }`. Days older than your retention setting (90 days by default) are deleted automatically.
 - Charts are small hand-written SVG helpers, because Manifest V3 doesn't allow remote code. That keeps the extension tiny, with zero dependencies.
- 
+ 
 ### 🔐 Permissions
- 
+ 
 | Permission | Why it's needed |
 | --- | --- |
 | `tabs` | Read the active tab's URL to know which site you're on |
@@ -173,11 +166,11 @@ flowchart LR
 | `alarms` | Save progress every minute and clean up old data |
 | `notifications` | Tell you when you hit a daily limit |
 | `favicon` | Show site icons from Chrome's local cache |
- 
+ 
 ---
- 
+ 
 ## 🗂️ Project structure
- 
+ 
 ```
 screen-time-tracker/
 ├── app.py                     # Streamlit web app entry point (showcase and CSV dashboard)
@@ -206,35 +199,35 @@ screen-time-tracker/
 ├── tests/                     # Unit tests (node:test for JS, plain Python for the app)
 └── docs/screenshots/
 ```
- 
+ 
 ---
- 
+ 
 ## 🛠️ Development
- 
+ 
 ```bash
 npm test                                # extension unit tests (Node 18+)
 python tests/test_streamlit_data.py     # Streamlit data helper tests
 npm run zip                             # build dist/screen-time-tracker.zip for the Chrome Web Store
 ```
- 
+ 
 No build step is needed. Edit a file, then click the reload icon on `chrome://extensions`.
- 
+ 
 ---
- 
+ 
 ## 🗺️ Roadmap
- 
+ 
 - [ ] Focus mode that blocks distracting categories for a set time
 - [ ] Weekly summary notification
 - [ ] Opt-in sync across devices with `chrome.storage.sync`
 - [ ] Publish on the Chrome Web Store
 - [ ] Firefox support
- 
+ 
 ---
- 
+ 
 <div align="center">
- 
+ 
 **Made by [divanshiplum](https://github.com/divanshiplum)** · Released under the [MIT License](LICENSE)
- 
+ 
 If you find this useful, consider giving it a ⭐
- 
+ 
 </div>
